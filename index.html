@@ -509,7 +509,7 @@ function viewPhotos(){
     + '<button class="act'+(ui.addMode?" primary":"")+'" data-action="add-mode">'+(ui.addMode?"点照片上的东西加词…（点这里取消）":"＋ 点照片手动加词")+'</button>'
     + '<button class="act danger" data-action="del-photo" data-id="'+p.id+'">删除这张照片</button>'
     + '</div>'
-    + '<p class="note" style="margin-top:8px">自动识别模型就放在这个网站里（版本4），第一次点要下载约20MB，可能要等一会儿，之后浏览器会缓存。认不出来时，用「点照片手动加词」一样能学。</p>';
+    + '<p class="note" style="margin-top:8px">自动识别模型就放在这个网站里（版本5），第一次点要下载约20MB，可能要等一会儿，之后浏览器会缓存。认不出来时，用「点照片手动加词」一样能学。</p>';
   if(words.length){
     html += '<h2>这张照片的词</h2>' + words.map(function(w){ return wordCard(w,{deletable:true}); }).join("");
   }else{
@@ -686,8 +686,8 @@ function loadCoco(){
   function loadFirst(local, cdn){
     return loadScript(local).catch(function(){ return loadScript(cdn); });
   }
-  cocoLoading = loadFirst("assets/tf.min.js?v=4", "https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.17.0/dist/tf.min.js")
-    .then(function(){ return loadFirst("assets/coco-ssd.min.js?v=4", "https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js"); })
+  cocoLoading = loadFirst("assets/tf.min.js?v=5", "https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.17.0/dist/tf.min.js")
+    .then(function(){ return loadFirst("assets/coco-ssd.min.js?v=5", "https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js"); })
     .then(function(){
       if(!window.cocoSsd) throw new Error("no cocoSsd");
       var ready = Promise.resolve();
@@ -696,18 +696,50 @@ function loadCoco(){
           .catch(function(){ return window.tf.setBackend("cpu").then(function(){ return window.tf.ready(); }); });
       }
       return ready.then(function(){
-        return window.cocoSsd.load({modelUrl:"assets/model/model.json?v=4"});
+        return window.cocoSsd.load({modelUrl:"assets/model/model.json?v=5"});
       });
     })
     .then(function(model){ cocoModel=model; return model; })
     .catch(function(err){ cocoLoading=null; throw err; });
   return cocoLoading;
 }
+var CLOUD_PROXY = "https://photo-english-proxy.aipet-zhao-2026.workers.dev/recognize";
+function cloudRecognize(photo){
+  var ctrl = ("AbortController" in window) ? new AbortController() : null;
+  var timer = ctrl ? setTimeout(function(){ ctrl.abort(); }, 35000) : null;
+  return fetch(CLOUD_PROXY, {method:"POST", headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({image:photo.dataUrl}), signal: ctrl ? ctrl.signal : undefined})
+  .then(function(r){ if(timer) clearTimeout(timer); if(!r.ok) throw new Error("cloud "+r.status); return r.json(); })
+  .then(function(data){
+    var words = (data && data.words) || [];
+    if(!words.length) throw new Error("cloud empty");
+    var existing = {};
+    (photo.words||[]).forEach(function(w){ existing[w.en.toLowerCase()]=true; });
+    var added = 0;
+    words.slice(0,10).forEach(function(it){
+      if(!it.en || existing[String(it.en).toLowerCase()]) return;
+      var w = { id:uid(), en:String(it.en), zh:String(it.zh||""), phon:String(it.phon||""),
+                ex:String(it.ex||""), exzh:String(it.exzh||""),
+                x:Math.max(6,Math.min(94,Number(it.x)||50)), y:Math.max(8,Math.min(96,Number(it.y)||50)) };
+      photo.words.push(w);
+      if(!state.review[w.id]) state.review[w.id] = {stage:0, due:addDays(1)};
+      added++;
+    });
+    if(photo.title==="我的照片" && photo.words.length){
+      photo.title = photo.words.slice(0,2).map(function(w){return w.zh;}).join("和")+"的照片";
+    }
+    return added;
+  });
+}
 function recognize(){
   var p = currentPhoto(); if(!p || ui.scanning) return;
   var imgEl = $("#photo-img"); if(!imgEl) return;
   ui.scanning = true; render();
-  loadCoco().then(function(model){
+  cloudRecognize(p).then(function(added){
+    ui.scanning = false; save(); render();
+    toast(added ? ("云端认出了 "+added+" 个东西，贴卡已经贴上去了。点喇叭听发音。") : "认出的东西已经在照片上了。");
+  }).catch(function(){
+    return loadCoco().then(function(model){
     var img2 = $("#photo-img");
     return model.detect(img2);
   }).then(function(preds){
@@ -751,6 +783,7 @@ function recognize(){
   }).catch(function(err){
     ui.scanning = false; render();
     toast("自动识别没成功：" + String((err && err.message) || err || "未知错误").slice(0,80) + "。再点一次试试，或点照片手动加词。");
+  });
   });
 }
 

@@ -1,5 +1,5 @@
-var CACHE="photo-english-v4";
-var ASSETS=["assets/tf.min.js?v=4","assets/coco-ssd.min.js?v=4","assets/model/model.json?v=4",
+var CACHE="photo-english-v5";
+var ASSETS=["assets/tf.min.js?v=5","assets/coco-ssd.min.js?v=5","assets/model/model.json?v=5",
 "assets/model/group1-shard1of5","assets/model/group1-shard2of5","assets/model/group1-shard3of5",
 "assets/model/group1-shard4of5","assets/model/group1-shard5of5"];
 self.addEventListener("install",function(e){
