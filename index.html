@@ -1,0 +1,857 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>拍照学英语 · 朋友版</title>
+<style>
+:root{
+  --bg:#f4f6f8; --card:#ffffff; --ink:#17202b; --muted:#687482; --line:#e3e8ee;
+  --yellow:#ffc91f; --yellow-ink:#221a00; --dark:#17202b; --dark-ink:#ffffff;
+  --blue:#1f6feb; --red:#e5484d; --green:#1a9e6b; --chip:#eef2f6; --shadow:0 6px 24px rgba(23,32,43,.08);
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#10151c; --card:#1a212c; --ink:#eef2f7; --muted:#9aa7b5; --line:#2a3442;
+    --dark:#eef2f7; --dark-ink:#17202b; --chip:#232d3a; --shadow:0 6px 24px rgba(0,0,0,.35); }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;
+  padding-bottom:calc(84px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit;min-height:36px}
+input,select{font:inherit}
+.wrap{max-width:860px;margin:0 auto;padding:16px 16px 8px}
+h1{font-size:26px;margin:6px 0 4px;letter-spacing:.2px}
+h2{font-size:19px;margin:22px 0 10px}
+.sub{color:var(--muted);font-size:14px;line-height:1.6;margin:0}
+.stats{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:7px 13px;font-size:13.5px;box-shadow:var(--shadow)}
+.stat b{font-size:15px}
+.stat .due{color:var(--red);font-weight:700}
+.bigbtns{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:6px 0 4px}
+.bigbtn{border-radius:18px;padding:20px 10px;font-size:19px;font-weight:800;display:flex;flex-direction:column;align-items:center;gap:5px;box-shadow:var(--shadow)}
+.bigbtn small{font-size:12.5px;font-weight:500;opacity:.75}
+.bigbtn.yellow{background:var(--yellow);color:var(--yellow-ink)}
+.bigbtn.dark{background:var(--dark);color:var(--dark-ink)}
+.bigbtn:active{transform:scale(.98)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:var(--shadow);margin:12px 0}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+.step{background:var(--chip);border-radius:14px;padding:12px 10px;text-align:center;font-size:13px;line-height:1.55}
+.step .n{display:inline-flex;width:24px;height:24px;border-radius:50%;background:var(--yellow);color:var(--yellow-ink);font-weight:800;align-items:center;justify-content:center;margin-bottom:6px}
+.scenes{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.scene{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 4px 11px;text-align:center;box-shadow:var(--shadow);font-size:13.5px;font-weight:600}
+.scene .badge{display:flex;width:42px;height:42px;margin:0 auto 7px;border-radius:13px;align-items:center;justify-content:center;font-size:19px;font-weight:800;color:#fff}
+.scene small{display:block;color:var(--muted);font-weight:400;font-size:11.5px;margin-top:2px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.chip{background:var(--chip);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:14px;min-height:38px}
+.chip.on{background:var(--dark);color:var(--dark-ink);border-color:var(--dark);font-weight:700}
+.search{width:100%;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:15px}
+.word{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:10px 0;box-shadow:var(--shadow)}
+.word .top{display:flex;align-items:flex-start;gap:10px}
+.word .en{font-size:20px;font-weight:800;line-height:1.3;word-break:break-word}
+.word .phon{color:var(--muted);font-size:13px;margin-top:2px}
+.word .zh{font-size:15px;margin-top:3px}
+.word .ex{margin-top:10px;background:var(--chip);border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.6}
+.word .ex .exzh{color:var(--muted);font-size:13px}
+.spacer{flex:1}
+.iconbtn{width:40px;height:40px;flex:0 0 40px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:18px;background:var(--chip)}
+.iconbtn.speak{background:var(--yellow);color:var(--yellow-ink)}
+.iconbtn.fav.on{color:#f5a623;background:#fff3d6}
+@media (prefers-color-scheme: dark){.iconbtn.fav.on{background:#3a2f14}}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.act{background:var(--chip);border-radius:999px;padding:8px 14px;font-size:13.5px;min-height:38px;font-weight:600}
+.act.primary{background:var(--yellow);color:var(--yellow-ink)}
+.act.added{background:#e2f5ec;color:#0d7a4e}
+@media (prefers-color-scheme: dark){.act.added{background:#123528;color:#4ade9e}}
+.act.danger{color:var(--red)}
+.act:disabled{opacity:.55;cursor:default}
+.photo-box{position:relative;border-radius:18px;overflow:hidden;background:#000;box-shadow:var(--shadow)}
+.photo-box img{display:block;width:100%;height:auto}
+.tag{position:absolute;transform:translate(-50%,-130%);background:#fff;color:#17202b;border-radius:10px;
+  padding:5px 8px;font-size:13px;font-weight:700;line-height:1.25;box-shadow:0 3px 10px rgba(0,0,0,.3);
+  display:flex;align-items:center;gap:6px;max-width:46%;text-align:left;min-height:32px}
+.tag small{display:block;font-weight:400;color:#687482;font-size:10.5px}
+.tag .sp{background:var(--yellow);border-radius:50%;width:24px;height:24px;flex:0 0 24px;display:inline-flex;align-items:center;justify-content:center;font-size:12px}
+.dot{position:absolute;transform:translate(-50%,-50%);width:20px;height:20px;border-radius:50%;
+  background:var(--yellow);border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.4);padding:0;min-height:20px}
+.scanline{position:absolute;left:0;right:0;height:4px;background:var(--yellow);box-shadow:0 0 18px 4px rgba(255,201,31,.75);animation:scan 1.6s ease-in-out infinite alternate}
+@keyframes scan{from{top:4%}to{top:94%}}
+@media (prefers-reduced-motion: reduce){.scanline{animation:none;top:50%}}
+.photo-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.photo-grid button{padding:0;border-radius:14px;overflow:hidden;position:relative;background:var(--chip)}
+.photo-grid img{width:100%;height:104px;object-fit:cover;display:block}
+.photo-grid span{position:absolute;left:0;right:0;bottom:0;background:rgba(10,14,20,.62);color:#fff;font-size:12px;padding:4px 6px;text-align:left}
+.empty{text-align:center;color:var(--muted);padding:34px 18px;line-height:1.8;font-size:14.5px}
+.flash{text-align:center;padding:30px 18px}
+.flash .q-zh{font-size:30px;font-weight:800;margin:10px 0 4px}
+.flash .q-scene{color:var(--muted);font-size:13.5px}
+.flash .a-en{font-size:30px;font-weight:800;margin:14px 0 2px;word-break:break-word}
+.flash .a-phon{color:var(--muted)}
+.progress{height:8px;background:var(--chip);border-radius:99px;overflow:hidden;margin:12px 0}
+.progress i{display:block;height:100%;background:var(--yellow);border-radius:99px;transition:width .3s}
+.note{font-size:13.5px;color:var(--muted);line-height:1.75}
+.note b{color:var(--ink)}
+ol.deploy{margin:8px 0;padding-left:20px;font-size:14px;line-height:1.9}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:50;background:var(--card);border-top:1px solid var(--line);
+  display:grid;grid-template-columns:repeat(5,1fr);
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+.tab{padding:9px 2px 7px;font-size:12.5px;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px;position:relative;min-height:54px}
+.tab .ti{font-size:20px;line-height:1}
+.tab.on{color:var(--ink);font-weight:800}
+.tab .bdg{position:absolute;top:4px;right:calc(50% - 24px);background:var(--red);color:#fff;font-size:11px;font-weight:700;
+  min-width:19px;height:19px;border-radius:99px;display:inline-flex;align-items:center;justify-content:center;padding:0 5px}
+.modal{position:fixed;inset:0;z-index:80;background:rgba(8,12,18,.55);display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--card);width:100%;max-width:560px;border-radius:22px 22px 0 0;padding:20px 18px calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.sheet h3{margin:0 0 12px;font-size:18px}
+.field{margin:10px 0}
+.field label{display:block;font-size:13px;color:var(--muted);margin-bottom:5px}
+.field input{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:16px}
+.sheet .row{display:flex;gap:10px;margin-top:16px}
+.sheet .row button{flex:1;border-radius:14px;padding:14px;font-weight:800;font-size:16px}
+.btn-yellow{background:var(--yellow);color:var(--yellow-ink)}
+.btn-ghost{background:var(--chip)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  z-index:90;background:#17202b;color:#fff;padding:11px 18px;border-radius:999px;font-size:14px;box-shadow:0 8px 26px rgba(0,0,0,.35);
+  max-width:92vw;text-align:center;line-height:1.5}
+.hidden{display:none!important}
+@media (max-width:420px){ .scenes{grid-template-columns:repeat(4,1fr);gap:8px} .steps{gap:7px} h1{font-size:23px} }
+</style>
+</head>
+<body>
+<main class="wrap" id="app"></main>
+
+<nav class="tabbar" id="tabbar" aria-label="主导航"></nav>
+<div id="modal-root"></div>
+<div id="toast-root"></div>
+<input type="file" id="file-camera" accept="image/*" capture="environment" class="hidden">
+<input type="file" id="file-album" accept="image/*" class="hidden">
+
+<script>
+"use strict";
+/* ============ 预置场景词库：来美国生存英语 ============ */
+/* 每条：[英文, 中文, 音标, 例句, 例句中文] */
+var SCENES = [
+ {id:"airport", name:"机场入境", badge:"机", color:"#1f6feb", items:[
+  ["passport","护照","/ˈpæspɔːrt/","Here is my passport.","这是我的护照。"],
+  ["boarding pass","登机牌","/ˈbɔːrdɪŋ pæs/","May I see your boarding pass?","请出示登机牌。"],
+  ["customs","海关","/ˈkʌstəmz/","We go through customs first.","我们先过海关。"],
+  ["baggage","行李","/ˈbæɡɪdʒ/","My baggage is heavy.","我的行李很重。"],
+  ["I have nothing to declare.","我没有要申报的物品。","/aɪ hæv ˈnʌθɪŋ tə dɪˈkleər/","Nothing to declare, thank you.","没有申报物品，谢谢。"],
+  ["Where is baggage claim?","行李提取处在哪？","/weər ɪz ˈbæɡɪdʒ kleɪm/","Baggage claim is downstairs.","行李提取在楼下。"],
+  ["I am here for travel.","我是来旅游的。","/aɪ æm hɪər fɔːr ˈtrævəl/","I am here for travel, for two weeks.","我是来旅游的，待两周。"]
+ ]},
+ {id:"taxi", name:"打车", badge:"车", color:"#e8890c", items:[
+  ["taxi","出租车","/ˈtæksi/","Let us take a taxi.","我们打车吧。"],
+  ["address","地址","/əˈdres/","This is the address.","这是地址。"],
+  ["airport","机场","/ˈeərpɔːrt/","To the airport, please.","请去机场。"],
+  ["How much is it?","多少钱？","/haʊ mʌtʃ ɪz ɪt/","How much is it to downtown?","去市中心多少钱？"],
+  ["Please take me to this address.","请带我去这个地址。","/pliːz teɪk miː tə ðɪs əˈdres/","Please take me to this address. Thank you.","请带我去这个地址，谢谢。"],
+  ["Stop here, please.","请在这里停。","/stɑːp hɪər pliːz/","Stop here, please. This is good.","请停这里，这里就可以。"],
+  ["Can I pay by card?","可以刷卡吗？","/kæn aɪ peɪ baɪ kɑːrd/","Can I pay by card or cash?","可以刷卡还是付现金？"]
+ ]},
+ {id:"hotel", name:"酒店", badge:"店", color:"#7c4dff", items:[
+  ["hotel","酒店","/hoʊˈtel/","The hotel is near the airport.","酒店在机场附近。"],
+  ["reservation","预订","/ˌrezərˈveɪʃən/","I have a reservation.","我有预订。"],
+  ["room key","房卡","/ruːm kiː/","Here is your room key.","这是您的房卡。"],
+  ["breakfast","早餐","/ˈbrekfəst/","Breakfast is at seven.","早餐七点开始。"],
+  ["I have a reservation.","我预订了房间。","/aɪ hæv ə ˌrezərˈveɪʃən/","I have a reservation under my name.","我用我的名字预订了。"],
+  ["What time is checkout?","几点退房？","/wʌt taɪm ɪz ˈtʃekaʊt/","What time is checkout tomorrow?","明天几点退房？"],
+  ["The room is too cold.","房间太冷了。","/ðə ruːm ɪz tuː koʊld/","The room is too cold. Can you help?","房间太冷了，能帮忙吗？"]
+ ]},
+ {id:"food", name:"吃饭", badge:"吃", color:"#e5484d", items:[
+  ["menu","菜单","/ˈmenjuː/","Can I see the menu?","能看一下菜单吗？"],
+  ["water","水","/ˈwɔːtər/","Water, please.","请给我水。"],
+  ["bill","账单","/bɪl/","The bill, please.","请结账。"],
+  ["spicy","辣的","/ˈspaɪsi/","Is this spicy?","这个辣吗？"],
+  ["I would like this one.","我想要这个。","/aɪ wʊd laɪk ðɪs wʌn/","I would like this one, please.","我想要这个，谢谢。"],
+  ["No spicy, please.","不要辣，谢谢。","/noʊ ˈspaɪsi pliːz/","No spicy, please. A little salt is fine.","不要辣，一点盐就可以。"],
+  ["Could I have the bill?","可以结账吗？","/kʊd aɪ hæv ðə bɪl/","Could I have the bill, please?","麻烦结一下账。"]
+ ]},
+ {id:"market", name:"超市", badge:"超", color:"#1a9e6b", items:[
+  ["supermarket","超市","/ˈsuːpərmɑːrkɪt/","The supermarket is open.","超市开着门。"],
+  ["price","价格","/praɪs/","The price is on the tag.","价格在标签上。"],
+  ["cash","现金","/kæʃ/","I pay in cash.","我付现金。"],
+  ["card","银行卡","/kɑːrd/","Card or cash?","刷卡还是现金？"],
+  ["How much is this?","这个多少钱？","/haʊ mʌtʃ ɪz ðɪs/","How much is this bottle of water?","这瓶水多少钱？"],
+  ["Where can I find milk?","牛奶在哪？","/weər kæn aɪ faɪnd mɪlk/","Where can I find milk and eggs?","牛奶和鸡蛋在哪？"],
+  ["Do you have a bag?","有袋子吗？","/duː juː hæv ə bæɡ/","Do you have a bag, please?","请问有袋子吗？"]
+ ]},
+ {id:"directions", name:"问路", badge:"路", color:"#0e7c86", items:[
+  ["left","左边","/left/","Turn left here.","在这里左转。"],
+  ["right","右边","/raɪt/","It is on your right.","在你右边。"],
+  ["straight","直走","/streɪt/","Go straight.","一直直走。"],
+  ["near","近的","/nɪər/","It is near here.","离这里很近。"],
+  ["Excuse me, where is the station?","打扰一下，车站在哪？","/ɪkˈskjuːz miː weər ɪz ðə ˈsteɪʃən/","Excuse me, where is the station?","打扰一下，车站在哪？"],
+  ["Is it far?","远吗？","/ɪz ɪt fɑːr/","Is it far from here?","离这里远吗？"],
+  ["Can you show me on the map?","能在地图上指给我吗？","/kæn juː ʃoʊ miː ɑːn ðə mæp/","Can you show me on the map, please?","能在地图上指给我看吗？"]
+ ]},
+ {id:"emergency", name:"紧急求助", badge:"急", color:"#c81e1e", items:[
+  ["help","帮助 / 救命","/help/","Help! Please help me.","救命！请帮帮我。"],
+  ["hospital","医院","/ˈhɑːspɪtəl/","I need a hospital.","我需要去医院。"],
+  ["police","警察","/pəˈliːs/","Call the police, please.","请报警。"],
+  ["I need help.","我需要帮助。","/aɪ niːd help/","I need help. I am lost.","我需要帮助，我迷路了。"],
+  ["Call an ambulance, please.","请叫救护车。","/kɔːl ən ˈæmbjələns pliːz/","Call an ambulance, please. Quick!","请叫救护车，快！"],
+  ["I lost my passport.","我的护照丢了。","/aɪ lɔːst maɪ ˈpæspɔːrt/","I lost my passport yesterday.","我昨天把护照弄丢了。"],
+  ["I do not feel well.","我不舒服。","/aɪ duː nɑːt fiːl wel/","I do not feel well. I need a doctor.","我不舒服，我需要医生。"]
+ ]},
+ {id:"greeting", name:"见面寒暄", badge:"见", color:"#d6336c", items:[
+  ["hello","你好","/həˈloʊ/","Hello, nice to see you.","你好，很高兴见到你。"],
+  ["thank you","谢谢","/θæŋk juː/","Thank you very much.","非常感谢。"],
+  ["nice to meet you","很高兴认识你","/naɪs tə miːt juː/","Nice to meet you. I am Li Ming.","很高兴认识你，我是李明。"],
+  ["How are you?","你好吗？","/haʊ ɑːr juː/","How are you today?","你今天怎么样？"],
+  ["I am from China.","我来自中国。","/aɪ æm frʌm ˈtʃaɪnə/","I am from China. I just arrived.","我来自中国，刚到。"],
+  ["My English is not good.","我的英语不好。","/maɪ ˈɪŋɡlɪʃ ɪz nɑːt ɡʊd/","My English is not good, but I am learning.","我的英语不好，但我在学。"],
+  ["Please speak slowly.","请说慢一点。","/pliːz spiːk ˈsloʊli/","Please speak slowly. Thank you.","请说慢一点，谢谢。"]
+ ]}
+];
+
+/* COCO-SSD 识别出的英文类别 → 中文/音标/例句（常用物品） */
+var COCO = {
+ person:["人","/ˈpɜːrsən/","The person is smiling.","这个人在笑。"],
+ bicycle:["自行车","/ˈbaɪsɪkəl/","I ride a bicycle.","我骑自行车。"],
+ car:["汽车","/kɑːr/","The car is white.","这辆车是白色的。"],
+ motorcycle:["摩托车","/ˈmoʊtərsaɪkəl/","He rides a motorcycle.","他骑摩托车。"],
+ bus:["公交车","/bʌs/","The bus is coming.","公交车来了。"],
+ train:["火车","/treɪn/","The train is fast.","火车很快。"],
+ truck:["卡车","/trʌk/","A big truck.","一辆大卡车。"],
+ boat:["船","/boʊt/","The boat is on the water.","船在水上。"],
+ "traffic light":["红绿灯","/ˈtræfɪk laɪt/","Stop at the traffic light.","在红绿灯前停下。"],
+ bench:["长椅","/bentʃ/","Sit on the bench.","坐在长椅上。"],
+ bird:["鸟","/bɜːrd/","A small bird.","一只小鸟。"],
+ cat:["猫","/kæt/","The cat is sleeping.","猫在睡觉。"],
+ dog:["狗","/dɔːɡ/","The dog is happy.","狗很开心。"],
+ horse:["马","/hɔːrs/","A tall horse.","一匹高大的马。"],
+ backpack:["背包","/ˈbækpæk/","My backpack is blue.","我的背包是蓝色的。"],
+ umbrella:["雨伞","/ʌmˈbrelə/","Take an umbrella.","带把伞。"],
+ handbag:["手提包","/ˈhændbæɡ/","Her handbag is red.","她的手提包是红色的。"],
+ tie:["领带","/taɪ/","He wears a tie.","他系着领带。"],
+ suitcase:["行李箱","/ˈsuːtkeɪs/","My suitcase is heavy.","我的行李箱很重。"],
+ bottle:["瓶子","/ˈbɑːtəl/","A bottle of water.","一瓶水。"],
+ cup:["杯子","/kʌp/","A cup of tea.","一杯茶。"],
+ fork:["叉子","/fɔːrk/","Use a fork.","用叉子。"],
+ knife:["刀","/naɪf/","Be careful with the knife.","小心刀。"],
+ spoon:["勺子","/spuːn/","A small spoon.","一把小勺子。"],
+ bowl:["碗","/boʊl/","A bowl of rice.","一碗米饭。"],
+ banana:["香蕉","/bəˈnænə/","I eat a banana.","我吃香蕉。"],
+ apple:["苹果","/ˈæpəl/","An apple a day.","一天一个苹果。"],
+ orange:["橙子","/ˈɔːrɪndʒ/","The orange is sweet.","橙子很甜。"],
+ pizza:["披萨","/ˈpiːtsə/","I like pizza.","我喜欢披萨。"],
+ cake:["蛋糕","/keɪk/","A birthday cake.","一个生日蛋糕。"],
+ chair:["椅子","/tʃeər/","Sit on the chair.","坐在椅子上。"],
+ couch:["沙发","/kaʊtʃ/","The couch is soft.","沙发很软。"],
+ bed:["床","/bed/","Time for bed.","该睡觉了。"],
+ "dining table":["餐桌","/ˈdaɪnɪŋ ˈteɪbəl/","Dinner is on the dining table.","晚饭在餐桌上。"],
+ toilet:["马桶","/ˈtɔɪlət/","Where is the toilet?","卫生间在哪？"],
+ tv:["电视","/ˌtiː ˈviː/","Watch TV.","看电视。"],
+ laptop:["笔记本电脑","/ˈlæptɑːp/","My laptop is new.","我的笔记本电脑是新的。"],
+ mouse:["鼠标","/maʊs/","Click the mouse.","点一下鼠标。"],
+ remote:["遥控器","/rɪˈmoʊt/","Where is the remote?","遥控器在哪？"],
+ keyboard:["键盘","/ˈkiːbɔːrd/","Type on the keyboard.","在键盘上打字。"],
+ "cell phone":["手机","/sel foʊn/","My cell phone is here.","我的手机在这。"],
+ microwave:["微波炉","/ˈmaɪkrəweɪv/","Heat it in the microwave.","用微波炉加热。"],
+ oven:["烤箱","/ˈʌvən/","The oven is hot.","烤箱很热。"],
+ sink:["水槽","/sɪŋk/","Wash hands at the sink.","在水槽洗手。"],
+ refrigerator:["冰箱","/rɪˈfrɪdʒəreɪtər/","Milk is in the refrigerator.","牛奶在冰箱里。"],
+ book:["书","/bʊk/","I read a book.","我看一本书。"],
+ clock:["时钟","/klɑːk/","Look at the clock.","看时钟。"],
+ scissors:["剪刀","/ˈsɪzərz/","Cut with scissors.","用剪刀剪。"],
+ "teddy bear":["泰迪熊","/ˈtedi beər/","A soft teddy bear.","一只柔软的泰迪熊。"],
+ toothbrush:["牙刷","/ˈtuːθbrʌʃ/","Brush with a toothbrush.","用牙刷刷牙。"]
+};
+
+/* ============ 本机存储（只存在这台手机/浏览器里） ============ */
+var LS_KEY = "photo-english-friend-v1";
+var state = { photos:[], favs:{}, review:{} };
+try{
+  var raw = localStorage.getItem(LS_KEY);
+  if(raw){ var parsed = JSON.parse(raw); if(parsed && typeof parsed==="object") state = parsed; }
+}catch(e){}
+if(!state.photos) state.photos = [];
+if(!state.favs) state.favs = {};
+if(!state.review) state.review = {};
+function save(){
+  try{ localStorage.setItem(LS_KEY, JSON.stringify(state)); }
+  catch(e){ toast("手机存储空间不够，这次没存上。可以删掉几张旧照片再试。"); }
+}
+
+/* ============ 工具 ============ */
+function $(s,el){ return (el||document).querySelector(s); }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
+function todayStr(){ var d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+function addDays(n){ var d=new Date(); d.setDate(d.getDate()+n); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+function uid(){ return "w"+Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
+var toastTimer=null;
+function toast(msg){
+  $("#toast-root").innerHTML = '<div class="toast">'+esc(msg)+"</div>";
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(function(){ $("#toast-root").innerHTML=""; }, 3600);
+}
+
+/* 预置词索引 */
+var PRESET = {}; /* id -> {id,en,zh,phon,ex,exzh,scene} */
+SCENES.forEach(function(sc){
+  sc.items.forEach(function(it,i){
+    var id = "p-"+sc.id+"-"+i;
+    PRESET[id] = {id:id,en:it[0],zh:it[1],phon:it[2],ex:it[3],exzh:it[4],scene:sc.name};
+  });
+});
+function photoWordById(id){
+  for(var i=0;i<state.photos.length;i++){
+    var ws = state.photos[i].words||[];
+    for(var j=0;j<ws.length;j++) if(ws[j].id===id) return ws[j];
+  }
+  return null;
+}
+function wordById(id){ return PRESET[id] || photoWordById(id); }
+function allPhotoWords(){
+  var out=[]; state.photos.forEach(function(p){ (p.words||[]).forEach(function(w){ out.push(w); }); }); return out;
+}
+function dueIds(){
+  var t=todayStr(), out=[];
+  Object.keys(state.review).forEach(function(id){
+    if(state.review[id].due<=t && wordById(id)) out.push(id);
+  });
+  return out;
+}
+
+/* ============ 发音 / 跟读 ============ */
+function speak(text, slow){
+  if(!("speechSynthesis" in window)){ toast("这个浏览器不支持发音，换 Chrome 或 Safari 打开试试。"); return; }
+  try{
+    speechSynthesis.cancel();
+    var u = new SpeechSynthesisUtterance(text);
+    u.lang = "en-US"; u.rate = slow ? 0.55 : 0.92;
+    var voices = speechSynthesis.getVoices();
+    for(var i=0;i<voices.length;i++){ if(/^en[-_]US/i.test(voices[i].lang)){ u.voice=voices[i]; break; } }
+    speechSynthesis.speak(u);
+  }catch(e){ toast("发音没成功，再点一次试试。"); }
+}
+function followRead(targetEn){
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!SR){ toast("这个浏览器不支持跟读识别。可以先点喇叭听，再大声跟读一遍。"); return; }
+  try{
+    var rec = new SR(); rec.lang="en-US"; rec.interimResults=false; rec.maxAlternatives=3;
+    toast("请说出这个词…");
+    rec.onresult = function(ev){
+      var said = "";
+      for(var i=0;i<ev.results[0].length;i++){ said += " " + ev.results[0][i].transcript; }
+      var norm = function(s){ return s.toLowerCase().replace(/[^a-z ]/g," ").replace(/\s+/g," ").trim(); };
+      var target = norm(targetEn), heard = norm(said);
+      if(heard.indexOf(target)>=0 || target.indexOf(heard)>=0 && heard.length>1){
+        toast("读对了！你说的是："+ev.results[0][0].transcript);
+      }else{
+        toast("你说的是「"+ev.results[0][0].transcript+"」，目标是「"+targetEn+"」，再试一次。");
+      }
+    };
+    rec.onerror = function(){ toast("没听清，或者麦克风没开。再点一次试试。"); };
+    rec.start();
+  }catch(e){ toast("跟读没启动成功，再试一次。"); }
+}
+
+/* ============ 界面状态 ============ */
+var ui = { tab:"home", scene:"all", query:"", photoId:null, showTags:true, addMode:false,
+           scanning:false, reviewQueue:[], reviewIdx:0, reviewFlipped:false, reviewDone:0, reviewTotal:0 };
+var INTERVALS = [1,3,7,14,30];
+
+function statsBar(){
+  var due = dueIds().length;
+  var learned = Object.keys(state.review).length;
+  return '<div class="stats">'
+    + '<span class="stat"><b>'+state.photos.length+'</b> 张照片</span>'
+    + '<span class="stat">已加入学习 <b>'+learned+'</b> 个词</span>'
+    + '<span class="stat">今天该复习 <span class="due">'+due+'</span> 个</span>'
+    + '</div>';
+}
+function sceneCards(){
+  return '<div class="scenes">' + SCENES.map(function(sc){
+    return '<button class="scene" data-action="go-scene" data-scene="'+sc.id+'">'
+      + '<span class="badge" style="background:'+sc.color+'">'+sc.badge+'</span>'
+      + esc(sc.name) + '<small>'+sc.items.length+' 个词句</small></button>';
+  }).join("") + '</div>';
+}
+function wordCard(w, opts){
+  opts = opts||{};
+  var fav = !!state.favs[w.id];
+  var inReview = !!state.review[w.id];
+  var dueText = "";
+  if(inReview){
+    var r = state.review[w.id];
+    dueText = r.due<=todayStr() ? "今天该复习" : (r.due===addDays(1) ? "明天复习" : r.due.slice(5).replace("-","月")+"日复习");
+  }
+  var html = '<div class="word"><div class="top"><div>'
+    + '<div class="en">'+esc(w.en)+'</div>'
+    + (w.phon?'<div class="phon">'+esc(w.phon)+'</div>':"")
+    + '<div class="zh">'+esc(w.zh)+(w.scene?' <span style="color:var(--muted);font-size:12.5px">· '+esc(w.scene)+'</span>':"")+'</div>'
+    + (dueText?'<div style="color:var(--muted);font-size:12.5px;margin-top:2px">'+dueText+'</div>':"")
+    + '</div><div class="spacer"></div>'
+    + '<button class="iconbtn fav'+(fav?" on":"")+'" data-action="fav" data-id="'+w.id+'" aria-label="收藏">'+(fav?"★":"☆")+'</button>'
+    + '<button class="iconbtn speak" data-action="speak" data-text="'+esc(w.en)+'" aria-label="发音">🔊</button>'
+    + '</div>';
+  if(w.ex){
+    html += '<div class="ex">'+esc(w.ex)
+      + ' <button class="iconbtn speak" style="width:32px;height:32px;flex-basis:32px;font-size:14px;vertical-align:middle" data-action="speak" data-text="'+esc(w.ex)+'" aria-label="例句发音">🔊</button>'
+      + (w.exzh?'<div class="exzh">'+esc(w.exzh)+'</div>':"") + '</div>';
+  }
+  html += '<div class="actions">'
+    + '<button class="act" data-action="speak-slow" data-text="'+esc(w.en)+'">🐢 慢速听</button>'
+    + '<button class="act" data-action="follow" data-text="'+esc(w.en)+'">🎤 跟读</button>'
+    + (inReview
+        ? '<button class="act added" disabled>✓ 已加入复习</button>'
+        : '<button class="act primary" data-action="add-review" data-id="'+w.id+'">＋ 加入复习</button>')
+    + (opts.deletable ? '<button class="act danger" data-action="del-word" data-id="'+w.id+'">删掉这个词</button>' : "")
+    + '</div></div>';
+  return html;
+}
+
+/* ---- 首页 ---- */
+function viewHome(){
+  var due = dueIds().length;
+  var html = '<h1>拍照学英语</h1>'
+    + '<p class="sub">看到什么拍什么，照片里的东西标上英文，点一下就听发音。先学来美国用得上的，再拍身边的东西慢慢攒词。</p>'
+    + statsBar()
+    + '<div class="bigbtns">'
+    + '<button class="bigbtn yellow" data-action="camera">📷 拍照<small>拍身边的东西学单词</small></button>'
+    + '<button class="bigbtn dark" data-action="album">🖼 选照片<small>从相册里选一张</small></button>'
+    + '</div>';
+  if(due>0){
+    html += '<div class="card"><b>今天有 '+due+' 个词该复习</b>'
+      + '<p class="note" style="margin:6px 0 10px">复习按 1 → 3 → 7 → 14 → 30 天的间隔走，记得越牢，隔得越久。</p>'
+      + '<button class="act primary" data-action="go" data-tab="review" style="font-size:15px;padding:11px 20px">开始复习</button></div>';
+  }
+  html += '<h2>来美国先学这些</h2>' + sceneCards()
+    + '<div class="card"><b>怎么用（零基础三步）</b><div class="steps">'
+    + '<div class="step"><span class="n">1</span><br>点上面的场景<br>先听一遍发音</div>'
+    + '<div class="step"><span class="n">2</span><br>点「加入复习」<br>每天复习到期的</div>'
+    + '<div class="step"><span class="n">3</span><br>拍照贴词<br>看见实物想起英文</div>'
+    + '</div></div>'
+    + '<div class="card"><b>把这个文件发给朋友</b>'
+    + '<p class="note" style="margin:8px 0">这是一个单独的网页文件，不用注册、不用装 App。点下面按钮把文件存下来，用微信发给朋友，他保存后用浏览器打开就能学，没网也能学（只有自动识别照片需要联网）。学习进度存在各自的手机里，不会互相影响。</p>'
+    + '<button class="act primary" data-action="export" style="font-size:15px;padding:11px 20px">⬇ 下载这个文件（微信发给朋友）</button>'
+    + '<p class="note" style="margin:10px 0 0">想放到网上变成链接也可以，免费做法：把这个文件改名为 <b>index.html</b>，传到 GitHub Pages 或 Cloudflare Pages（都免费），就会得到一个网址。提醒一句：这些国外免费站在中国打开有时会慢，所以微信发文件是最稳的办法。</p>'
+    + '</div>';
+  if(state.photos.length){
+    html += '<h2>我的照片</h2>' + photoGrid();
+  }
+  return html;
+}
+function photoGrid(){
+  return '<div class="photo-grid">' + state.photos.map(function(p){
+    return '<button data-action="open-photo" data-id="'+p.id+'"><img src="'+p.img+'" alt="'+esc(p.title)+'">'
+      + '<span>'+esc(p.title)+' · '+(p.words||[]).length+' 个词</span></button>';
+  }).join("") + '</div>';
+}
+
+/* ---- 场景 ---- */
+function viewScenes(){
+  var html = '<h1>场景词句</h1><p class="sub">来美国最先用上的八个场景。点喇叭听发音，点「加入复习」就会按间隔提醒你复习。</p>'
+    + '<div style="margin-top:14px"><input class="search" id="search" type="search" placeholder="搜中文或英文，比如：护照 / passport" value="'+esc(ui.query)+'"></div>'
+    + '<div class="chips"><button class="chip'+(ui.scene==="all"?" on":"")+'" data-action="scene" data-scene="all">全部</button>'
+    + SCENES.map(function(sc){
+        return '<button class="chip'+(ui.scene===sc.id?" on":"")+'" data-action="scene" data-scene="'+sc.id+'">'+esc(sc.name)+'</button>';
+      }).join("") + '</div>';
+  var q = ui.query.trim().toLowerCase();
+  var list = Object.keys(PRESET).map(function(k){return PRESET[k];}).filter(function(w){
+    if(ui.scene!=="all" && w.id.indexOf("p-"+ui.scene+"-")!==0) return false;
+    if(q && w.en.toLowerCase().indexOf(q)<0 && w.zh.indexOf(q)<0) return false;
+    return true;
+  });
+  if(!list.length) html += '<div class="empty">没找到这个词。换个说法搜搜，或者去「照片」拍下来自己加词。</div>';
+  html += list.map(function(w){ return wordCard(w); }).join("");
+  return html;
+}
+
+/* ---- 照片 ---- */
+function currentPhoto(){
+  for(var i=0;i<state.photos.length;i++) if(state.photos[i].id===ui.photoId) return state.photos[i];
+  return null;
+}
+function viewPhotos(){
+  var p = currentPhoto();
+  if(!p){
+    var html = '<h1>我的照片</h1><p class="sub">拍下身边的东西，把英文贴上去。看见实物，就想起单词。</p>'
+      + '<div class="bigbtns" style="margin-top:14px">'
+      + '<button class="bigbtn yellow" data-action="camera">📷 拍照<small>现在就拍一张</small></button>'
+      + '<button class="bigbtn dark" data-action="album">🖼 选照片<small>从相册里选</small></button></div>';
+    if(!state.photos.length){
+      html += '<div class="empty">还没有照片。<br>先拍一张桌子、厨房或者街道，<br>把里面的东西都标上英文。</div>';
+    }else{
+      html += '<h2>全部照片</h2>' + photoGrid();
+    }
+    return html;
+  }
+  var words = p.words||[];
+  var html = '<button class="act" data-action="back-photos">← 全部照片</button>'
+    + '<h1 style="margin-top:10px">'+esc(p.title)+'</h1>'
+    + '<p class="sub">'+esc(p.date)+' · '+words.length+' 个词</p>'
+    + '<div class="photo-box" id="photo-box" style="margin-top:12px">'
+    + '<img id="photo-img" src="'+p.img+'" alt="'+esc(p.title)+'">';
+  if(ui.scanning) html += '<div class="scanline"></div>';
+  words.forEach(function(w){
+    var x = Math.max(6,Math.min(94,w.x)), y = Math.max(8,Math.min(96,w.y));
+    if(ui.showTags){
+      html += '<button class="tag" style="left:'+x+'%;top:'+y+'%" data-action="speak" data-text="'+esc(w.en)+'">'
+        + '<span>'+esc(w.en)+(w.phon?'<small>'+esc(w.phon)+'</small>':"")+'</span><span class="sp">🔊</span></button>'
+        + '<span class="dot" style="left:'+x+'%;top:'+y+'%;width:12px;height:12px;border-width:2px"></span>';
+    }else{
+      html += '<button class="dot" style="left:'+x+'%;top:'+y+'%" data-action="dot-tap" data-id="'+w.id+'" aria-label="想一想这个词"></button>';
+    }
+  });
+  html += '</div>';
+  if(ui.scanning){
+    html += '<p class="note" style="text-align:center;margin-top:10px">正在认照片里的东西…第一次要下载识别模型，可能要等一会儿，认完就把贴卡贴上去。</p>';
+  }
+  html += '<div class="actions" style="margin-top:14px">'
+    + '<button class="act'+(ui.showTags?" primary":"")+'" data-action="toggle-tags">'+(ui.showTags?"贴卡（点圆点自测）":"只看圆点（点开看答案）")+'</button>'
+    + '<button class="act" data-action="recognize" '+(ui.scanning?"disabled":"")+'>'+(ui.scanning?"识别中…":"🤖 自动识别")+'</button>'
+    + '<button class="act'+(ui.addMode?" primary":"")+'" data-action="add-mode">'+(ui.addMode?"点照片上的东西加词…（点这里取消）":"＋ 点照片手动加词")+'</button>'
+    + '<button class="act danger" data-action="del-photo" data-id="'+p.id+'">删除这张照片</button>'
+    + '</div>'
+    + '<p class="note" style="margin-top:8px">自动识别用的是浏览器里免费的识别模型，需要联网下载，认得准不准看照片；认不出来或没网时，用「点照片手动加词」一样能学。</p>';
+  if(words.length){
+    html += '<h2>这张照片的词</h2>' + words.map(function(w){ return wordCard(w,{deletable:true}); }).join("");
+  }else{
+    html += '<div class="empty">这张照片还没有词。<br>点「自动识别」试试，或者点「点照片手动加词」，<br>点一下照片里的东西，自己把英文写上去。</div>';
+  }
+  return html;
+}
+
+/* ---- 收藏 ---- */
+function viewFavs(){
+  var ids = Object.keys(state.favs).filter(function(id){ return wordById(id); });
+  var html = '<h1>收藏</h1><p class="sub">点过星星的词都在这里，方便随时翻出来听。</p>';
+  if(!ids.length) html += '<div class="empty">还没有收藏。<br>在任何单词卡上点 ☆，就会收进这里。</div>';
+  else html += ids.map(function(id){ return wordCard(wordById(id)); }).join("");
+  return html;
+}
+
+/* ---- 复习 ---- */
+function startReview(){
+  ui.reviewQueue = dueIds();
+  ui.reviewIdx = 0; ui.reviewFlipped = false;
+  ui.reviewDone = 0; ui.reviewTotal = ui.reviewQueue.length;
+}
+function viewReview(){
+  var html = '<h1>复习</h1><p class="sub">先看中文想英文，想好了再翻开对答案。间隔按 1 → 3 → 7 → 14 → 30 天走。</p>';
+  if(ui.reviewTotal===0 || ui.reviewIdx>=ui.reviewQueue.length){
+    var due = dueIds().length;
+    if(due>0){
+      html += '<div class="card flash"><div class="q-zh">今天有 '+due+' 个词到期</div>'
+        + '<p class="note">一个一个来，不用急。</p>'
+        + '<button class="act primary" data-action="review-start" style="font-size:16px;padding:13px 26px;margin-top:10px">开始复习</button></div>';
+    }else{
+      var total = Object.keys(state.review).length;
+      html += '<div class="empty">'+(total
+        ? '今天的都复习完了，做得好。<br>明天再来，到期的词会在这里等你。'
+        : '还没有要复习的词。<br>去「场景」里点几个「加入复习」，<br>或者拍张照片贴上词，明天这里就会有复习任务。')
+        + '</div>';
+    }
+    return html;
+  }
+  var id = ui.reviewQueue[ui.reviewIdx];
+  var w = wordById(id);
+  if(!w){ ui.reviewIdx++; return viewReview(); }
+  var pct = ui.reviewTotal ? Math.round(ui.reviewDone/ui.reviewTotal*100) : 0;
+  html += '<div class="progress"><i style="width:'+pct+'%"></i></div>'
+    + '<p class="note" style="text-align:center">第 '+(ui.reviewDone+1)+' / '+ui.reviewTotal+' 个</p>'
+    + '<div class="card flash">'
+    + '<div class="q-scene">'+esc(w.scene||"我的照片")+'</div>'
+    + '<div class="q-zh">'+esc(w.zh)+'</div>';
+  if(!ui.reviewFlipped){
+    html += '<p class="note">先在心里说出英文，再翻开。</p>'
+      + '<button class="act primary" data-action="review-flip" style="font-size:16px;padding:13px 26px;margin-top:12px">翻开看答案</button>';
+  }else{
+    html += '<div class="a-en">'+esc(w.en)+'</div>'
+      + (w.phon?'<div class="a-phon">'+esc(w.phon)+'</div>':"")
+      + '<div class="actions" style="justify-content:center">'
+      + '<button class="act" data-action="speak" data-text="'+esc(w.en)+'">🔊 听发音</button>'
+      + '<button class="act" data-action="speak-slow" data-text="'+esc(w.en)+'">🐢 慢速</button>'
+      + '<button class="act" data-action="follow" data-text="'+esc(w.en)+'">🎤 跟读</button></div>'
+      + (w.ex?'<div class="ex" style="text-align:left;margin-top:14px;background:var(--chip);border-radius:12px;padding:10px 12px">'+esc(w.ex)+(w.exzh?'<div style="color:var(--muted);font-size:13px">'+esc(w.exzh)+'</div>':"")+'</div>':"")
+      + '<div class="actions" style="justify-content:center;margin-top:18px">'
+      + '<button class="act" data-action="review-forgot" style="font-size:15px;padding:12px 22px">不记得，明天再来</button>'
+      + '<button class="act primary" data-action="review-remember" style="font-size:15px;padding:12px 22px">记得 ✓</button>'
+      + '</div>';
+  }
+  html += '</div>';
+  return html;
+}
+
+/* ---- 渲染 ---- */
+var TABS = [
+ {id:"home",icon:"🏠",name:"首页"},
+ {id:"scenes",icon:"🧭",name:"场景"},
+ {id:"photos",icon:"📷",name:"照片"},
+ {id:"favs",icon:"★",name:"收藏"},
+ {id:"review",icon:"🔁",name:"复习"}
+];
+function render(){
+  var app = $("#app");
+  if(ui.tab==="home") app.innerHTML = viewHome();
+  else if(ui.tab==="scenes") app.innerHTML = viewScenes();
+  else if(ui.tab==="photos") app.innerHTML = viewPhotos();
+  else if(ui.tab==="favs") app.innerHTML = viewFavs();
+  else if(ui.tab==="review") app.innerHTML = viewReview();
+  var due = dueIds().length;
+  $("#tabbar").innerHTML = TABS.map(function(t){
+    return '<button class="tab'+(ui.tab===t.id?" on":"")+'" data-action="go" data-tab="'+t.id+'">'
+      + '<span class="ti">'+t.icon+'</span>'+t.name
+      + (t.id==="review" && due>0 ? '<span class="bdg">'+due+'</span>' : "")
+      + '</button>';
+  }).join("");
+  var search = $("#search");
+  if(search){
+    search.addEventListener("input", function(){
+      ui.query = search.value;
+      var pos = search.selectionStart;
+      render();
+      var s2 = $("#search"); if(s2){ s2.focus(); try{s2.setSelectionRange(pos,pos);}catch(e){} }
+    });
+  }
+  var box = $("#photo-box");
+  if(box){
+    box.addEventListener("click", function(ev){
+      if(!ui.addMode) return;
+      if(ev.target.closest(".tag,.dot")) return;
+      var rect = box.getBoundingClientRect();
+      var x = (ev.clientX-rect.left)/rect.width*100;
+      var y = (ev.clientY-rect.top)/rect.height*100;
+      openAddWord(x,y);
+    });
+  }
+}
+
+/* ---- 手动加词弹窗 ---- */
+var pendingPos = null;
+function openAddWord(x,y){
+  pendingPos = {x:x,y:y};
+  $("#modal-root").innerHTML =
+    '<div class="modal" id="modal"><div class="sheet">'
+    + '<h3>给这个东西加个词</h3>'
+    + '<div class="field"><label>英文（必填）</label><input id="f-en" placeholder="比如 apple" autocomplete="off"></div>'
+    + '<div class="field"><label>中文意思（必填）</label><input id="f-zh" placeholder="比如 苹果" autocomplete="off"></div>'
+    + '<div class="field"><label>音标（可以不填）</label><input id="f-phon" placeholder="/ˈæpəl/" autocomplete="off"></div>'
+    + '<div class="field"><label>例句（可以不填）</label><input id="f-ex" placeholder="I eat an apple." autocomplete="off"></div>'
+    + '<div class="row"><button class="btn-ghost" data-action="modal-close">取消</button>'
+    + '<button class="btn-yellow" data-action="modal-save">贴上去</button></div>'
+    + '</div></div>';
+  var en = $("#f-en"); if(en) en.focus();
+}
+function closeModal(){ $("#modal-root").innerHTML=""; pendingPos=null; }
+
+/* ---- 拍照 / 选照片 ---- */
+function handleFile(file){
+  if(!file) return;
+  var reader = new FileReader();
+  reader.onload = function(){
+    var img = new Image();
+    img.onload = function(){
+      var max = 1200, scale = Math.min(1, max/Math.max(img.width,img.height));
+      var canvas = document.createElement("canvas");
+      canvas.width = Math.round(img.width*scale);
+      canvas.height = Math.round(img.height*scale);
+      canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);
+      var dataUrl = canvas.toDataURL("image/jpeg",0.82);
+      var d = new Date();
+      var photo = { id:uid(), img:dataUrl, title:"我的照片",
+        date:(d.getMonth()+1)+"月"+d.getDate()+"日", words:[] };
+      state.photos.unshift(photo);
+      save();
+      ui.tab="photos"; ui.photoId=photo.id; ui.showTags=true; ui.addMode=false;
+      render(); window.scrollTo(0,0);
+      toast("照片加好了。点「自动识别」试试，或点照片手动加词。");
+    };
+    img.onerror = function(){ toast("这张照片打不开，换一张试试。"); };
+    img.src = reader.result;
+  };
+  reader.readAsDataURL(file);
+}
+$("#file-camera").addEventListener("change", function(e){ handleFile(e.target.files[0]); e.target.value=""; });
+$("#file-album").addEventListener("change", function(e){ handleFile(e.target.files[0]); e.target.value=""; });
+
+/* ---- 免费浏览器端识别 COCO-SSD（联网时才下载，失败可手动加词） ---- */
+var cocoModel = null, cocoLoading = null;
+function loadScript(src){
+  return new Promise(function(resolve,reject){
+    var s=document.createElement("script"); s.src=src;
+    s.onload=resolve; s.onerror=function(){ reject(new Error("load fail")); };
+    document.head.appendChild(s);
+  });
+}
+function loadCoco(){
+  if(cocoModel) return Promise.resolve(cocoModel);
+  if(cocoLoading) return cocoLoading;
+  cocoLoading = loadScript("https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.17.0/dist/tf.min.js")
+    .then(function(){ return loadScript("https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js"); })
+    .then(function(){
+      if(!window.cocoSsd) throw new Error("no cocoSsd");
+      return window.cocoSsd.load();
+    })
+    .then(function(model){ cocoModel=model; return model; })
+    .catch(function(err){ cocoLoading=null; throw err; });
+  return cocoLoading;
+}
+function recognize(){
+  var p = currentPhoto(); if(!p || ui.scanning) return;
+  var imgEl = $("#photo-img"); if(!imgEl) return;
+  ui.scanning = true; render();
+  loadCoco().then(function(model){
+    var img2 = $("#photo-img");
+    return model.detect(img2);
+  }).then(function(preds){
+    ui.scanning = false;
+    var photo = currentPhoto(); if(!photo){ render(); return; }
+    var imgEl2 = $("#photo-img");
+    var iw = imgEl2.naturalWidth||imgEl2.width, ih = imgEl2.naturalHeight||imgEl2.height;
+    var best = {};
+    (preds||[]).forEach(function(pr){
+      if(pr.score<0.45) return;
+      if(!best[pr.class] || pr.score>best[pr.class].score) best[pr.class]=pr;
+    });
+    var found = Object.keys(best).map(function(k){return best[k];})
+      .sort(function(a,b){return b.score-a.score;}).slice(0,10);
+    if(!found.length){
+      render();
+      toast("没认出东西。换张清楚一点的照片，或点照片手动加词。");
+      return;
+    }
+    var existing = {};
+    (photo.words||[]).forEach(function(w){ existing[w.en.toLowerCase()]=true; });
+    var added = 0;
+    found.forEach(function(pr){
+      var en = pr.class;
+      if(existing[en.toLowerCase()]) return;
+      var info = COCO[en] || [en,"","",""];
+      var cx = (pr.bbox[0]+pr.bbox[2]/2)/iw*100;
+      var cy = (pr.bbox[1]+pr.bbox[3]/2)/ih*100;
+      var w = { id:uid(), en:en, zh:info[0], phon:info[1], ex:info[2], exzh:info[3],
+                x:Math.max(6,Math.min(94,cx)), y:Math.max(8,Math.min(96,cy)) };
+      photo.words.push(w);
+      if(!state.review[w.id]) state.review[w.id] = {stage:0, due:addDays(1)};
+      added++;
+    });
+    if(photo.title==="我的照片" && photo.words.length){
+      photo.title = photo.words.slice(0,2).map(function(w){return w.zh;}).join("和")+"的照片";
+    }
+    save(); render();
+    toast(added ? ("认出了 "+added+" 个东西，贴卡已经贴上去了。点喇叭听发音。")
+               : "认出的东西已经在照片上了。");
+  }).catch(function(){
+    ui.scanning = false; render();
+    toast("自动识别没加载成功（可能没网）。没关系，点「点照片手动加词」一样能学。");
+  });
+}
+
+/* ---- 导出单个 HTML 文件 ---- */
+function exportFile(){
+  try{
+    var html = "<!doctype html>\n" + document.documentElement.outerHTML;
+    var blob = new Blob([html], {type:"text/html;charset=utf-8"});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url; a.download = "拍照学英语-朋友版.html";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+    toast("文件已下载。用微信把这个文件发给朋友，他用浏览器打开就能学。");
+  }catch(e){
+    toast("下载没成功。可以把当前页面另存为文件再发给朋友。");
+  }
+}
+
+/* ---- 全局点击 ---- */
+document.addEventListener("click", function(ev){
+  var el = ev.target.closest("[data-action]");
+  if(!el){
+    if(ev.target.id==="modal") closeModal();
+    return;
+  }
+  var action = el.getAttribute("data-action");
+  var id = el.getAttribute("data-id");
+  if(action==="go"){
+    ui.tab = el.getAttribute("data-tab");
+    if(ui.tab!=="photos") ui.addMode=false;
+    render(); window.scrollTo(0,0);
+  }
+  else if(action==="go-scene"){ ui.tab="scenes"; ui.scene=el.getAttribute("data-scene"); ui.query=""; render(); window.scrollTo(0,0); }
+  else if(action==="scene"){ ui.scene=el.getAttribute("data-scene"); render(); }
+  else if(action==="camera"){ $("#file-camera").click(); }
+  else if(action==="album"){ $("#file-album").click(); }
+  else if(action==="export"){ exportFile(); }
+  else if(action==="speak"){ speak(el.getAttribute("data-text"), false); }
+  else if(action==="speak-slow"){ speak(el.getAttribute("data-text"), true); }
+  else if(action==="follow"){ followRead(el.getAttribute("data-text")); }
+  else if(action==="fav"){
+    if(state.favs[id]) delete state.favs[id]; else state.favs[id]=true;
+    save(); render();
+  }
+  else if(action==="add-review"){
+    state.review[id] = {stage:0, due:addDays(1)};
+    save(); render();
+    toast("加入复习了，明天开始复习这个词。");
+  }
+  else if(action==="open-photo"){ ui.tab="photos"; ui.photoId=id; ui.showTags=true; ui.addMode=false; render(); window.scrollTo(0,0); }
+  else if(action==="back-photos"){ ui.photoId=null; ui.addMode=false; render(); window.scrollTo(0,0); }
+  else if(action==="toggle-tags"){ ui.showTags=!ui.showTags; render(); }
+  else if(action==="dot-tap"){
+    var w = wordById(id);
+    if(w){ speak(w.en,false); toast(w.en+" — "+w.zh); }
+  }
+  else if(action==="add-mode"){ ui.addMode=!ui.addMode; render(); if(ui.addMode) toast("点一下照片里的东西，给它加个英文词。"); }
+  else if(action==="recognize"){ recognize(); }
+  else if(action==="modal-close"){ closeModal(); }
+  else if(action==="modal-save"){
+    var en = $("#f-en").value.trim(), zh = $("#f-zh").value.trim();
+    if(!en || !zh){ toast("英文和中文都要填。"); return; }
+    var p = currentPhoto(); if(!p){ closeModal(); return; }
+    var nw = { id:uid(), en:en, zh:zh, phon:$("#f-phon").value.trim(),
+               ex:$("#f-ex").value.trim(), exzh:"",
+               x:pendingPos?pendingPos.x:50, y:pendingPos?pendingPos.y:50 };
+    p.words.push(nw);
+    if(!state.review[nw.id]) state.review[nw.id]={stage:0,due:addDays(1)};
+    save(); closeModal(); ui.addMode=false; render();
+    speak(en,false);
+    toast("贴上去了，明天会提醒你复习这个词。");
+  }
+  else if(action==="del-word" || action==="del-photo"){
+    if(el.getAttribute("data-armed")==="1"){
+      if(action==="del-word"){
+        state.photos.forEach(function(p){ p.words=(p.words||[]).filter(function(w){return w.id!==id;}); });
+        delete state.favs[id]; delete state.review[id];
+      }else{
+        var photo = null;
+        state.photos.forEach(function(p){ if(p.id===id) photo=p; });
+        if(photo) (photo.words||[]).forEach(function(w){ delete state.favs[w.id]; delete state.review[w.id]; });
+        state.photos = state.photos.filter(function(p){ return p.id!==id; });
+        ui.photoId=null;
+      }
+      save(); render(); toast("删掉了。");
+    }else{
+      el.setAttribute("data-armed","1");
+      el.textContent = "再点一次确认删除";
+      setTimeout(function(){ if(el.isConnected){ el.removeAttribute("data-armed"); render(); } }, 3000);
+    }
+  }
+  else if(action==="review-start"){ startReview(); render(); window.scrollTo(0,0); }
+  else if(action==="review-flip"){ ui.reviewFlipped=true; render(); }
+  else if(action==="review-remember" || action==="review-forgot"){
+    var rid = ui.reviewQueue[ui.reviewIdx];
+    var r = state.review[rid] || {stage:0,due:todayStr()};
+    if(action==="review-remember"){
+      var interval = INTERVALS[Math.min(r.stage, INTERVALS.length-1)];
+      state.review[rid] = { stage:Math.min(r.stage+1, INTERVALS.length-1), due:addDays(interval) };
+    }else{
+      state.review[rid] = { stage:0, due:addDays(1) };
+    }
+    save();
+    ui.reviewIdx++; ui.reviewDone++; ui.reviewFlipped=false;
+    render();
+    if(ui.reviewIdx>=ui.reviewQueue.length) toast("这一轮复习完了，做得好！");
+  }
+});
+
+render();
+</script>
+</body>
+</html>
