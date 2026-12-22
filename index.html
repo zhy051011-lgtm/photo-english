@@ -661,7 +661,7 @@ function render(){
       var tag=box.querySelector('.tag[data-id="'+dragWord.id+'"]');
       if(tag){ tag.style.left=x+"%"; tag.style.top=y+"%"; }
     });
-    function endDrag(){ if(dragEl&&dragMoved){ saveState(); toast("位置记住了，下次打开还是这里。"); } dragEl=null; dragWord=null; }
+    function endDrag(){ if(dragEl&&dragMoved){ save(); toast("位置记住了，下次打开还是这里。"); } dragEl=null; dragWord=null; }
     box.addEventListener("pointerup", endDrag);
     box.addEventListener("pointercancel", endDrag);
   }
