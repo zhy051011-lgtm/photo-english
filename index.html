@@ -531,7 +531,7 @@ function viewPhotos(){
     + '<button class="act'+(ui.addMode?" primary":"")+'" data-action="add-mode">'+(ui.addMode?"点照片上的东西加词…（点这里取消）":"＋ 点照片手动加词")+'</button>'
     + '<button class="act danger" data-action="del-photo" data-id="'+p.id+'">删除这张照片</button>'
     + '</div>'
-    + '<p class="note" style="margin-top:8px">自动识别模型就放在这个网站里（版本9），第一次点要下载约20MB，可能要等一会儿，之后浏览器会缓存。认不出来时，用「点照片手动加词」一样能学。</p>';
+    + '<p class="note" style="margin-top:8px">自动识别模型就放在这个网站里（版本10），第一次点要下载约20MB，可能要等一会儿，之后浏览器会缓存。认不出来时，用「点照片手动加词」一样能学。</p>';
   if(words.length){
     html += '<h2>这张照片的词</h2>' + words.map(function(w){ return wordCard(w,{deletable:true}); }).join("");
   }else{
@@ -708,8 +708,8 @@ function loadCoco(){
   function loadFirst(local, cdn){
     return loadScript(local).catch(function(){ return loadScript(cdn); });
   }
-  cocoLoading = loadFirst("assets/tf.min.js?v=9", "https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.17.0/dist/tf.min.js")
-    .then(function(){ return loadFirst("assets/coco-ssd.min.js?v=9", "https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js"); })
+  cocoLoading = loadFirst("assets/tf.min.js?v=10", "https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.17.0/dist/tf.min.js")
+    .then(function(){ return loadFirst("assets/coco-ssd.min.js?v=10", "https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js"); })
     .then(function(){
       if(!window.cocoSsd) throw new Error("no cocoSsd");
       var ready = Promise.resolve();
@@ -718,7 +718,7 @@ function loadCoco(){
           .catch(function(){ return window.tf.setBackend("cpu").then(function(){ return window.tf.ready(); }); });
       }
       return ready.then(function(){
-        return window.cocoSsd.load({modelUrl:"assets/model/model.json?v=9"});
+        return window.cocoSsd.load({modelUrl:"assets/model/model.json?v=10"});
       });
     })
     .then(function(model){ cocoModel=model; return model; })
@@ -738,20 +738,48 @@ function cloudRecognize(photo){
     var existing = {};
     (photo.words||[]).forEach(function(w){ existing[w.en.toLowerCase()]=true; });
     var added = 0;
+    var newWords = [];
     words.slice(0,10).forEach(function(it){
       if(!it.en || existing[String(it.en).toLowerCase()]) return;
       var w = { id:uid(), en:String(it.en), zh:String(it.zh||""), phon:String(it.phon||""),
                 ex:String(it.ex||""), exzh:String(it.exzh||""),
                 x:Math.max(6,Math.min(94,Number(it.x)||50)), y:Math.max(8,Math.min(96,Number(it.y)||50)) };
-      photo.words.push(w);
+      photo.words.push(w); newWords.push(w);
       if(!state.review[w.id]) state.review[w.id] = {stage:0, due:addDays(1)};
       added++;
     });
     if(photo.title==="我的照片" && photo.words.length){
       photo.title = photo.words.slice(0,2).map(function(w){return w.zh;}).join("和")+"的照片";
     }
-    return added;
+    return correctPositions(newWords).then(function(){ return added; });
   });
+}
+function correctPositions(newWords){
+  var imgEl = $("#photo-img");
+  if(!imgEl || !newWords.length) return Promise.resolve();
+  var timeout = new Promise(function(res){ setTimeout(res, 10000); });
+  var work = loadCoco().then(function(model){ return model.detect(imgEl); }).then(function(preds){
+    var iw = imgEl.naturalWidth||imgEl.width, ih = imgEl.naturalHeight||imgEl.height;
+    if(!iw || !ih) return;
+    var SYN = {"water bottle":"bottle","bottle of water":"bottle","computer mouse":"mouse","desk":"dining table","table":"dining table","monitor":"tv","screen":"tv","computer":"laptop","phone":"cell phone","mobile phone":"cell phone","earbuds case":"cell phone","cup of water":"cup","mug":"cup","sofa":"couch","bicycle":"bicycle","motorbike":"motorcycle","plane":"airplane","bus":"bus","car":"car","dog":"dog","cat":"cat","book":"book","chair":"chair","keyboard":"keyboard","remote":"remote","clock":"clock","bag":"handbag","backpack":"backpack","umbrella":"umbrella","shoe":"shoe","hat":"hat","glasses":"glasses","watch":"clock"};
+    var used = {};
+    newWords.forEach(function(w){
+      var key = w.en.toLowerCase().trim();
+      var cls = SYN[key] || key;
+      var best = null, bestScore = 0;
+      (preds||[]).forEach(function(pr, idx){
+        if(used[idx] || pr.class !== cls || pr.score < 0.4) return;
+        if(pr.score > bestScore){ bestScore = pr.score; best = {pr:pr, idx:idx}; }
+      });
+      if(best){
+        used[best.idx] = true;
+        var b = best.pr.bbox;
+        w.x = Math.max(6, Math.min(94, (b[0]+b[2]/2)/iw*100));
+        w.y = Math.max(8, Math.min(96, (b[1]+b[3]/2)/ih*100));
+      }
+    });
+  }).catch(function(){});
+  return Promise.race([work, timeout]);
 }
 function recognize(){
   var p = currentPhoto(); if(!p || ui.scanning) return;
