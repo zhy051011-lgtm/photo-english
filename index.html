@@ -532,7 +532,7 @@ function viewPhotos(){
     + '<button class="act'+(ui.addMode?" primary":"")+'" data-action="add-mode">'+(ui.addMode?"点照片上的东西加词…（点这里取消）":"＋ 点照片手动加词")+'</button>'
     + '<button class="act danger" data-action="del-photo" data-id="'+p.id+'">删除这张照片</button>'
     + '</div>'
-    + '<p class="note" style="margin-top:8px">自动识别模型就放在这个网站里（版本13），第一次点要下载约20MB，可能要等一会儿，之后浏览器会缓存。圆点没对准时，按住圆点拖到物体上就行。认不出来时，用「点照片手动加词」一样能学。</p>';
+    + '<p class="note" style="margin-top:8px">自动识别模型就放在这个网站里（版本14），第一次点要下载约20MB，可能要等一会儿，之后浏览器会缓存。圆点没对准时，按住圆点拖到物体上就行。认不出来时，用「点照片手动加词」一样能学。</p>';
   if(words.length){
     html += '<h2>这张照片的词</h2>' + words.map(function(w){ return wordCard(w,{deletable:true}); }).join("");
   }else{
@@ -730,8 +730,8 @@ function loadCoco(){
   function loadFirst(local, cdn){
     return loadScript(local).catch(function(){ return loadScript(cdn); });
   }
-  cocoLoading = loadFirst("assets/tf.min.js?v=13", "https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.17.0/dist/tf.min.js")
-    .then(function(){ return loadFirst("assets/coco-ssd.min.js?v=13", "https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js"); })
+  cocoLoading = loadFirst("assets/tf.min.js?v=14", "https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.17.0/dist/tf.min.js")
+    .then(function(){ return loadFirst("assets/coco-ssd.min.js?v=14", "https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js"); })
     .then(function(){
       if(!window.cocoSsd) throw new Error("no cocoSsd");
       var ready = Promise.resolve();
@@ -740,7 +740,7 @@ function loadCoco(){
           .catch(function(){ return window.tf.setBackend("cpu").then(function(){ return window.tf.ready(); }); });
       }
       return ready.then(function(){
-        return window.cocoSsd.load({modelUrl:"assets/model/model.json?v=13"});
+        return window.cocoSsd.load({modelUrl:"assets/model/model.json?v=14"});
       });
     })
     .then(function(model){ cocoModel=model; return model; })
@@ -750,7 +750,7 @@ function loadCoco(){
 var CLOUD_PROXY = "https://miqpobtatqzg.sealoshzh.site/recognize";
 function cloudRecognize(photo){
   var ctrl = ("AbortController" in window) ? new AbortController() : null;
-  var timer = ctrl ? setTimeout(function(){ ctrl.abort(); }, 20000) : null;
+  var timer = ctrl ? setTimeout(function(){ ctrl.abort(); }, 90000) : null;
   return fetch(CLOUD_PROXY, {method:"POST", headers:{"Content-Type":"application/json"},
     body:JSON.stringify({image:photo.img}), signal: ctrl ? ctrl.signal : undefined})
   .then(function(r){ if(timer) clearTimeout(timer); if(!r.ok) throw new Error("cloud "+r.status); return r.json(); })
@@ -762,6 +762,7 @@ function cloudRecognize(photo){
     var added = 0;
     var newWords = [];
     words.slice(0,10).forEach(function(it){
+      it.en = it.en || it.word; it.zh = it.zh || it.meaning; it.phon = it.phon || it.phonetic; it.ex = it.ex || it.example;
       if(!it.en || existing[String(it.en).toLowerCase()]) return;
       var w = { id:uid(), en:String(it.en), zh:String(it.zh||""), phon:String(it.phon||""),
                 ex:String(it.ex||""), exzh:String(it.exzh||""),
