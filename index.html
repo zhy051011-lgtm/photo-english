@@ -318,16 +318,38 @@ function dueIds(){
 }
 
 /* ============ 发音 / 跟读 ============ */
-function speak(text, slow){
+var speakAudio = null;
+function speakSynth(text, slow){
   if(!("speechSynthesis" in window)){ toast("这个浏览器不支持发音，换 Chrome 或 Safari 打开试试。"); return; }
   try{
     speechSynthesis.cancel();
     var u = new SpeechSynthesisUtterance(text);
-    u.lang = "en-US"; u.rate = slow ? 0.55 : 0.92;
-    var voices = speechSynthesis.getVoices();
-    for(var i=0;i<voices.length;i++){ if(/^en[-_]US/i.test(voices[i].lang)){ u.voice=voices[i]; break; } }
+    u.lang = "en-US"; u.rate = slow ? 0.6 : 0.95; u.pitch = 1;
+    var voices = speechSynthesis.getVoices().filter(function(v){ return /^en[-_]US/i.test(v.lang); });
+    var pref = ["Google US English","Microsoft Aria","Microsoft Jenny","Microsoft Guy","Samantha","Alex"];
+    for(var k=0;k<pref.length && !u.voice;k++){
+      for(var i=0;i<voices.length;i++){ if(voices[i].name.indexOf(pref[k])>=0){ u.voice=voices[i]; break; } }
+    }
+    if(!u.voice && voices.length) u.voice = voices[0];
     speechSynthesis.speak(u);
   }catch(e){ toast("发音没成功，再点一次试试。"); }
+}
+function speak(text, slow){
+  var t = String(text||"").trim(); if(!t) return;
+  if("speechSynthesis" in window) speechSynthesis.cancel();
+  if(speakAudio){ try{ speakAudio.pause(); }catch(e){} }
+  var words = t.split(/\s+/).length;
+  if(words <= 3){
+    var a = new Audio("https://dict.youdao.com/dictvoice?audio=" + encodeURIComponent(t) + "&type=2");
+    speakAudio = a;
+    a.playbackRate = slow ? 0.7 : 1;
+    var fell = false;
+    a.onerror = function(){ if(!fell){ fell=true; speakSynth(t, slow); } };
+    var pr = a.play();
+    if(pr && pr.catch) pr.catch(function(){ if(!fell){ fell=true; speakSynth(t, slow); } });
+    return;
+  }
+  speakSynth(t, slow);
 }
 function followRead(targetEn){
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -509,7 +531,7 @@ function viewPhotos(){
     + '<button class="act'+(ui.addMode?" primary":"")+'" data-action="add-mode">'+(ui.addMode?"点照片上的东西加词…（点这里取消）":"＋ 点照片手动加词")+'</button>'
     + '<button class="act danger" data-action="del-photo" data-id="'+p.id+'">删除这张照片</button>'
     + '</div>'
-    + '<p class="note" style="margin-top:8px">自动识别模型就放在这个网站里（版本6），第一次点要下载约20MB，可能要等一会儿，之后浏览器会缓存。认不出来时，用「点照片手动加词」一样能学。</p>';
+    + '<p class="note" style="margin-top:8px">自动识别模型就放在这个网站里（版本7），第一次点要下载约20MB，可能要等一会儿，之后浏览器会缓存。认不出来时，用「点照片手动加词」一样能学。</p>';
   if(words.length){
     html += '<h2>这张照片的词</h2>' + words.map(function(w){ return wordCard(w,{deletable:true}); }).join("");
   }else{
@@ -686,8 +708,8 @@ function loadCoco(){
   function loadFirst(local, cdn){
     return loadScript(local).catch(function(){ return loadScript(cdn); });
   }
-  cocoLoading = loadFirst("assets/tf.min.js?v=6", "https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.17.0/dist/tf.min.js")
-    .then(function(){ return loadFirst("assets/coco-ssd.min.js?v=6", "https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js"); })
+  cocoLoading = loadFirst("assets/tf.min.js?v=7", "https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.17.0/dist/tf.min.js")
+    .then(function(){ return loadFirst("assets/coco-ssd.min.js?v=7", "https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js"); })
     .then(function(){
       if(!window.cocoSsd) throw new Error("no cocoSsd");
       var ready = Promise.resolve();
@@ -696,7 +718,7 @@ function loadCoco(){
           .catch(function(){ return window.tf.setBackend("cpu").then(function(){ return window.tf.ready(); }); });
       }
       return ready.then(function(){
-        return window.cocoSsd.load({modelUrl:"assets/model/model.json?v=6"});
+        return window.cocoSsd.load({modelUrl:"assets/model/model.json?v=7"});
       });
     })
     .then(function(model){ cocoModel=model; return model; })
