@@ -509,7 +509,7 @@ function viewPhotos(){
     + '<button class="act'+(ui.addMode?" primary":"")+'" data-action="add-mode">'+(ui.addMode?"点照片上的东西加词…（点这里取消）":"＋ 点照片手动加词")+'</button>'
     + '<button class="act danger" data-action="del-photo" data-id="'+p.id+'">删除这张照片</button>'
     + '</div>'
-    + '<p class="note" style="margin-top:8px">自动识别模型就放在这个网站里，第一次点要下载约20MB，可能要等一会儿，之后浏览器会缓存。认不出来时，用「点照片手动加词」一样能学。</p>';
+    + '<p class="note" style="margin-top:8px">自动识别模型就放在这个网站里（版本3），第一次点要下载约20MB，可能要等一会儿，之后浏览器会缓存。认不出来时，用「点照片手动加词」一样能学。</p>';
   if(words.length){
     html += '<h2>这张照片的词</h2>' + words.map(function(w){ return wordCard(w,{deletable:true}); }).join("");
   }else{
@@ -686,12 +686,18 @@ function loadCoco(){
   function loadFirst(local, cdn){
     return loadScript(local).catch(function(){ return loadScript(cdn); });
   }
-  cocoLoading = loadFirst("assets/tf.min.js", "https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.17.0/dist/tf.min.js")
-    .then(function(){ return loadFirst("assets/coco-ssd.min.js", "https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js"); })
+  cocoLoading = loadFirst("assets/tf.min.js?v=3", "https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.17.0/dist/tf.min.js")
+    .then(function(){ return loadFirst("assets/coco-ssd.min.js?v=3", "https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js"); })
     .then(function(){
       if(!window.cocoSsd) throw new Error("no cocoSsd");
-      return window.cocoSsd.load({modelUrl:"assets/model/model.json"})
-        .catch(function(){ return window.cocoSsd.load(); });
+      var ready = Promise.resolve();
+      if(window.tf && window.tf.setBackend){
+        ready = window.tf.setBackend("webgl").then(function(){ return window.tf.ready(); })
+          .catch(function(){ return window.tf.setBackend("cpu").then(function(){ return window.tf.ready(); }); });
+      }
+      return ready.then(function(){
+        return window.cocoSsd.load({modelUrl:"assets/model/model.json?v=3"});
+      });
     })
     .then(function(model){ cocoModel=model; return model; })
     .catch(function(err){ cocoLoading=null; throw err; });
@@ -742,9 +748,9 @@ function recognize(){
     save(); render();
     toast(added ? ("认出了 "+added+" 个东西，贴卡已经贴上去了。点喇叭听发音。")
                : "认出的东西已经在照片上了。");
-  }).catch(function(){
+  }).catch(function(err){
     ui.scanning = false; render();
-    toast("自动识别模型没下载成功。检查网络后再点一次，或点「点照片手动加词」一样能学。");
+    toast("自动识别没成功：" + String((err && err.message) || err || "未知错误").slice(0,80) + "。再点一次试试，或点照片手动加词。");
   });
 }
 
