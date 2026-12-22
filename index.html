@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="data:,">
-<title>拍照学英语 · 朋友版</title>
+<title>拍照学英语 · 拍下身边的东西学英文</title>
 <style>
 :root{
   --bg:#f4f6f8; --card:#ffffff; --ink:#17202b; --muted:#687482; --line:#e3e8ee;
@@ -515,9 +515,9 @@ function viewPhotos(){
     if(w.verified===false) return;
     var x = Math.max(6,Math.min(94,w.x)), y = Math.max(8,Math.min(96,w.y));
     if(ui.showTags){
-      html += '<button class="tag" style="left:'+x+'%;top:'+y+'%" data-action="speak" data-text="'+esc(w.en)+'">'
+      html += '<button class="tag" style="left:'+x+'%;top:'+y+'%" data-action="speak" data-text="'+esc(w.en)+'" data-id="'+w.id+'">'
         + '<span>'+esc(w.en)+(w.phon?'<small>'+esc(w.phon)+'</small>':"")+'</span><span class="sp">🔊</span></button>'
-        + '<span class="dot" style="left:'+x+'%;top:'+y+'%;width:12px;height:12px;border-width:2px"></span>';
+        + '<span class="dot dragdot" style="left:'+x+'%;top:'+y+'%;width:16px;height:16px;border-width:2px" data-id="'+w.id+'"></span>';
     }else{
       html += '<button class="dot" style="left:'+x+'%;top:'+y+'%" data-action="dot-tap" data-id="'+w.id+'" aria-label="想一想这个词"></button>';
     }
@@ -532,7 +532,7 @@ function viewPhotos(){
     + '<button class="act'+(ui.addMode?" primary":"")+'" data-action="add-mode">'+(ui.addMode?"点照片上的东西加词…（点这里取消）":"＋ 点照片手动加词")+'</button>'
     + '<button class="act danger" data-action="del-photo" data-id="'+p.id+'">删除这张照片</button>'
     + '</div>'
-    + '<p class="note" style="margin-top:8px">自动识别模型就放在这个网站里（版本12），第一次点要下载约20MB，可能要等一会儿，之后浏览器会缓存。认不出来时，用「点照片手动加词」一样能学。</p>';
+    + '<p class="note" style="margin-top:8px">自动识别模型就放在这个网站里（版本13），第一次点要下载约20MB，可能要等一会儿，之后浏览器会缓存。圆点没对准时，按住圆点拖到物体上就行。认不出来时，用「点照片手动加词」一样能学。</p>';
   if(words.length){
     html += '<h2>这张照片的词</h2>' + words.map(function(w){ return wordCard(w,{deletable:true}); }).join("");
   }else{
@@ -643,6 +643,27 @@ function render(){
       var y = (ev.clientY-rect.top)/rect.height*100;
       openAddWord(x,y);
     });
+    var dragEl=null, dragWord=null, dragMoved=false;
+    box.addEventListener("pointerdown", function(ev){
+      var dot=ev.target.closest(".dragdot"); if(!dot) return;
+      var p=currentPhoto(); if(!p) return;
+      dragWord=(p.words||[]).find(function(w){return w.id===dot.dataset.id;});
+      if(!dragWord) return;
+      dragEl=dot; dragMoved=false; ev.preventDefault();
+    });
+    box.addEventListener("pointermove", function(ev){
+      if(!dragEl||!dragWord) return;
+      var rect=box.getBoundingClientRect();
+      var x=Math.max(2,Math.min(98,(ev.clientX-rect.left)/rect.width*100));
+      var y=Math.max(2,Math.min(98,(ev.clientY-rect.top)/rect.height*100));
+      dragWord.x=x; dragWord.y=y; dragMoved=true;
+      dragEl.style.left=x+"%"; dragEl.style.top=y+"%";
+      var tag=box.querySelector('.tag[data-id="'+dragWord.id+'"]');
+      if(tag){ tag.style.left=x+"%"; tag.style.top=y+"%"; }
+    });
+    function endDrag(){ if(dragEl&&dragMoved){ saveState(); toast("位置记住了，下次打开还是这里。"); } dragEl=null; dragWord=null; }
+    box.addEventListener("pointerup", endDrag);
+    box.addEventListener("pointercancel", endDrag);
   }
 }
 
@@ -709,8 +730,8 @@ function loadCoco(){
   function loadFirst(local, cdn){
     return loadScript(local).catch(function(){ return loadScript(cdn); });
   }
-  cocoLoading = loadFirst("assets/tf.min.js?v=12", "https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.17.0/dist/tf.min.js")
-    .then(function(){ return loadFirst("assets/coco-ssd.min.js?v=12", "https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js"); })
+  cocoLoading = loadFirst("assets/tf.min.js?v=13", "https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.17.0/dist/tf.min.js")
+    .then(function(){ return loadFirst("assets/coco-ssd.min.js?v=13", "https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js"); })
     .then(function(){
       if(!window.cocoSsd) throw new Error("no cocoSsd");
       var ready = Promise.resolve();
@@ -719,7 +740,7 @@ function loadCoco(){
           .catch(function(){ return window.tf.setBackend("cpu").then(function(){ return window.tf.ready(); }); });
       }
       return ready.then(function(){
-        return window.cocoSsd.load({modelUrl:"assets/model/model.json?v=12"});
+        return window.cocoSsd.load({modelUrl:"assets/model/model.json?v=13"});
       });
     })
     .then(function(model){ cocoModel=model; return model; })
@@ -845,7 +866,7 @@ function exportFile(){
     var blob = new Blob([html], {type:"text/html;charset=utf-8"});
     var url = URL.createObjectURL(blob);
     var a = document.createElement("a");
-    a.href = url; a.download = "拍照学英语-朋友版.html";
+    a.href = url; a.download = "拍照学英语.html";
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
     toast("文件已下载。用微信把这个文件发给朋友，他用浏览器打开就能学。");
