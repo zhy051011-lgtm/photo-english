@@ -1,6 +1,5 @@
 const http = require('http');
 const fs = require('fs');
-const DS_KEY = process.env.DEEPSEEK_API_KEY || '';
 const ZP_KEY = process.env.ZHIPU_API_KEY || '';
 const BUDGET_YUAN = Number(process.env.BUDGET_YUAN || 5);
 const STATE_FILE = '/tmp/photo-english-budget.json';
@@ -21,21 +20,13 @@ async function call(url,key,model,image){
 }
 http.createServer(async (req,res)=>{
   if(req.method==='OPTIONS'){res.writeHead(204,CORS);res.end();return;}
-  if(req.url==='/'||req.url==='/health') return send(res,{ok:true,service:'photo-english-proxy',deepseek:!!DS_KEY,budget_yuan:BUDGET_YUAN,spent_yuan:Number(spent.toFixed(4))});
+  if(req.url==='/'||req.url==='/health') return send(res,{ok:true,service:'photo-english-proxy',budget_yuan:BUDGET_YUAN,spent_yuan:Number(spent.toFixed(4))});
   if(req.url!=='/recognize'||req.method!=='POST') return send(res,{error:'not found'},404);
   let raw=''; req.on('data',c=>{raw+=c; if(raw.length>3000000) req.destroy();});
   req.on('end',async ()=>{
     try{
       const body=JSON.parse(raw); const image=body.image||'';
       if(!image.startsWith('data:image/')) return send(res,{error:'bad image'},400);
-      if(DS_KEY && spent < BUDGET_YUAN){
-        try{
-          const {words,usage}=await call('https://api.deepseek.com/chat/completions',DS_KEY,'deepseek-flash',image);
-          const cost=((usage.prompt_tokens||0)*2+(usage.completion_tokens||0)*8)/1000000;
-          spent+=cost; saveSpent();
-          if(Array.isArray(words)&&words.length) return send(res,{words,model:'deepseek-flash',spent_yuan:Number(spent.toFixed(4))});
-        }catch(e){}
-      }
       if(!ZP_KEY||ZP_KEY==='REPLACE_ME') return send(res,{error:'key not configured'},500);
       for(const model of ['glm-4v-flash','glm-4.6v-flash']){
         try{
